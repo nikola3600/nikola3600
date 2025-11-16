@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nikola Shop - Customer Management</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --light-red: #ffebee;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .login-logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .login-subtitle {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .login-form input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main App Styles */
+        .app-container {
+            display: none;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .shop-name {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.2);
+            transform: scale(1.02);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--gray);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            transition: background-color 0.3s ease;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+            position: sticky;
+            top: 0;
+        }
+
+        tr {
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        tr:hover {
+            background-color: #f1f5fd;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            width: auto;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .search-container input {
+            flex: 1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .revenue-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .revenue-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            animation: zoomIn 0.6s ease-out;
+        }
+
+        .revenue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .revenue-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .revenue-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--success);
+            text-align: center;
+            margin: 15px 0;
+            animation: countUp 1.5s ease-out;
+        }
+
+        .revenue-list {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .revenue-list li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .payment-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .paid {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .pending {
+            background-color: var(--light-red);
+            color: #721c24;
+        }
+
+        .payment-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            font-size: 0.9rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(1.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats, .revenue-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats, .revenue-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-container {
+                flex-direction: column;
+            }
+            
+            .payment-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="login-logo">NIKOLA SHOP</div>
+            <p class="login-subtitle">Customer Management System</p>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            <div style="margin-top: 20px; color: var(--gray); font-size: 0.9rem;">
+                <p>Demo credentials:</p>
+                <p>Username: <strong>admin</strong></p>
+                <p>Password: <strong>nikola123</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <div class="container">
+            <header>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+                <h1 class="shop-name">NIKOLA SHOP</h1>
+                <p class="subtitle">Customer Management System</p>
+            </header>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value" id="totalCustomers">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-value" id="totalOrders">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-value" id="totalRevenue">$0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending Payments</div>
+                    <div class="stat-value" id="pendingPayments">$0</div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Add New Customer</h2>
+                    </div>
+                    <form id="customerForm">
+                        <div class="form-group">
+                            <label for="customerName">Customer Name *</label>
+                            <input type="text" id="customerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customerPhone">Phone Number</label>
+                            <input type="tel" id="customerPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="customerEmail">Email</label>
+                            <input type="email" id="customerEmail">
+                        </div>
+                        <div class="form-group">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">Total Price ($) *</label>
+                            <input type="number" id="productPrice" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="moneyGiven">Money Given ($)</label>
+                            <input type="number" id="moneyGiven" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="orderDate">Order Date *</label>
+                            <input type="date" id="orderDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="orderTime">Order Time *</label>
+                            <input type="time" id="orderTime" required>
+                        </div>
+                        <button type="submit">Add Customer</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Customer List</h2>
+                        <div class="search-container">
+                            <input type="text" id="searchInput" placeholder="Search by customer name...">
+                            <button type="button" id="searchBtn" class="btn-secondary">Search</button>
+                        </div>
+                    </div>
+                    <table id="customerTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Paid</th>
+                                <th>Due</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerTableBody">
+                            <!-- Customer data will be inserted here by JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="emptyTable" class="empty-state" style="display: none;">
+                        <p>No customers found. Add your first customer above.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="revenue-section">
+                <div class="revenue-card">
+                    <div class="revenue-header">
+                        <h3 class="revenue-title">Weekly Revenue</h3>
+                        <button class="action-btn btn-success" id="refreshWeekly">Refresh</button>
+                    </div>
+                    <div class="revenue-amount" id="weeklyRevenue">$0</div>
+                    <ul class="revenue-list" id="weeklyList">
+                        <!-- Weekly revenue items will be inserted here -->
+                    </ul>
+                </div>
+                
+                <div class="revenue-card">
+                    <div class="revenue-header">
+                        <h3 class="revenue-title">Monthly Revenue</h3>
+                        <button class="action-btn btn-success" id="refreshMonthly">Refresh</button>
+                    </div>
+                    <div class="revenue-amount" id="monthlyRevenue">$0</div>
+                    <ul class="revenue-list" id="monthlyList">
+                        <!-- Monthly revenue items will be inserted here -->
+                    </ul>
+                </div>
+                
+                <div class="revenue-card">
+                    <div class="revenue-header">
+                        <h3 class="revenue-title">Yearly Revenue</h3>
+                        <button class="action-btn btn-success" id="refreshYearly">Refresh</button>
+                    </div>
+                    <div class="revenue-amount" id="yearlyRevenue">$0</div>
+                    <ul class="revenue-list" id="yearlyList">
+                        <!-- Yearly revenue items will be inserted here -->
+                    </ul>
+                </div>
+            </div>
+
+            <footer>
+                <p>NIKOLA SHOP Management System &copy; 2023</p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Login credentials
+        const validUsername = "admin";
+        const validPassword = "nikola123";
+
+        // Sample initial data
+        let customers = [
+            {
+                id: 1,
+                serial: 1,
+                name: "John Smith",
+                phone: "555-1234",
+                email: "john@example.com",
+                product: "Wireless Headphones",
+                price: 79.99,
+                moneyGiven: 79.99,
+                date: getPastDate(2),
+                time: "14:30"
+            },
+            {
+                id: 2,
+                serial: 2,
+                name: "Sarah Johnson",
+                phone: "555-5678",
+                email: "sarah@example.com",
+                product: "Smart Watch",
+                price: 199.99,
+                moneyGiven: 100.00,
+                date: getPastDate(5),
+                time: "10:15"
+            },
+            {
+                id: 3,
+                serial: 3,
+                name: "Michael Brown",
+                phone: "555-9012",
+                email: "michael@example.com",
+                product: "Laptop Bag",
+                price: 49.99,
+                moneyGiven: 0,
+                date: getPastDate(10),
+                time: "16:45"
+            },
+            {
+                id: 4,
+                serial: 4,
+                name: "Emily Davis",
+                phone: "555-3456",
+                email: "emily@example.com",
+                product: "Bluetooth Speaker",
+                price: 89.99,
+                moneyGiven: 89.99,
+                date: getPastDate(15),
+                time: "11:20"
+            }
+        ];
+
+        // Helper function to get past dates for sample data
+        function getPastDate(daysAgo) {
+            const date = new Date();
+            date.setDate(date.getDate() - daysAgo);
+            return date.toISOString().split('T')[0];
+        }
+
+        // DOM elements
+        const loginPage = document.getElementById('loginPage');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        const customerForm = document.getElementById('customerForm');
+        const customerTableBody = document.getElementById('customerTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const emptyTable = document.getElementById('emptyTable');
+        
+        // Stats elements
+        const totalCustomers = document.getElementById('totalCustomers');
+        const totalOrders = document.getElementById('totalOrders');
+        const totalRevenue = document.getElementById('totalRevenue');
+        const pendingPayments = document.getElementById('pendingPayments');
+        
+        // Revenue elements
+        const weeklyRevenue = document.getElementById('weeklyRevenue');
+        const monthlyRevenue = document.getElementById('monthlyRevenue');
+        const yearlyRevenue = document.getElementById('yearlyRevenue');
+        const weeklyList = document.getElementById('weeklyList');
+        const monthlyList = document.getElementById('monthlyList');
+        const yearlyList = document.getElementById('yearlyList');
+        
+        // Refresh buttons
+        const refreshWeekly = document.getElementById('refreshWeekly');
+        const refreshMonthly = document.getElementById('refreshMonthly');
+        const refreshYearly = document.getElementById('refreshYearly');
+
+        // Login functionality
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === validUsername && password === validPassword) {
+                // Successful login
+                loginPage.style.display = 'none';
+                appContainer.style.display = 'block';
+                
+                // Initialize the app
+                renderCustomerTable();
+                updateStats();
+                calculateRevenue();
+                
+                // Set default date to today
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('orderDate').value = today;
+                
+                // Set default time to current time
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                document.getElementById('orderTime').value = `${hours}:${minutes}`;
+            } else {
+                alert('Invalid username or password! Please try again.');
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', function() {
+            appContainer.style.display = 'none';
+            loginPage.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // Handle form submission
+        customerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerName = document.getElementById('customerName').value;
+            const customerPhone = document.getElementById('customerPhone').value;
+            const customerEmail = document.getElementById('customerEmail').value;
+            const productName = document.getElementById('productName').value;
+            const productPrice = parseFloat(document.getElementById('productPrice').value);
+            const moneyGiven = parseFloat(document.getElementById('moneyGiven').value) || 0;
+            const orderDate = document.getElementById('orderDate').value;
+            const orderTime = document.getElementById('orderTime').value;
+            
+            // Validate money given doesn't exceed total price
+            if (moneyGiven > productPrice) {
+                alert("Money given cannot exceed total price!");
+                document.getElementById('moneyGiven').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('moneyGiven').classList.remove('shake');
+                }, 500);
+                return;
+            }
+            
+            // Create new customer object
+            const newCustomer = {
+                id: Date.now(), // Simple ID generation
+                serial: customers.length + 1,
+                name: customerName,
+                phone: customerPhone,
+                email: customerEmail,
+                product: productName,
+                price: productPrice,
+                moneyGiven: moneyGiven,
+                date: orderDate,
+                time: orderTime
+            };
+            
+            // Add to customers array
+            customers.push(newCustomer);
+            
+            // Update UI
+            renderCustomerTable();
+            updateStats();
+            calculateRevenue();
+            
+            // Reset form
+            customerForm.reset();
+            
+            // Set default date and time again
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('orderDate').value = today;
+            
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('orderTime').value = `${hours}:${minutes}`;
+            
+            // Add animation to new row
+            const newRow = customerTableBody.lastElementChild;
+            if (newRow) {
+                newRow.style.animation = 'bounceIn 0.8s ease-out';
+            }
+        });
+
+        // Search functionality
+        searchBtn.addEventListener('click', function() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            if (searchTerm) {
+                const filteredCustomers = customers.filter(customer => 
+                    customer.name.toLowerCase().includes(searchTerm)
+                );
+                renderCustomerTable(filteredCustomers);
+            } else {
+                renderCustomerTable();
+            }
+        });
+
+        // Render customer table
+        function renderCustomerTable(customerList = customers) {
+            customerTableBody.innerHTML = '';
+            
+            if (customerList.length === 0) {
+                emptyTable.style.display = 'block';
+                return;
+            } else {
+                emptyTable.style.display = 'none';
+            }
+            
+            customerList.forEach((customer, index) => {
+                const row = document.createElement('tr');
+                const dueAmount = customer.price - customer.moneyGiven;
+                const paymentStatus = dueAmount <= 0 ? 'paid' : 'pending';
+                
+                row.innerHTML = `
+                    <td>${customer.serial}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.product}</td>
+                    <td>$${customer.price.toFixed(2)}</td>
+                    <td>$${customer.moneyGiven.toFixed(2)}</td>
+                    <td>$${dueAmount.toFixed(2)}</td>
+                    <td><span class="payment-status ${paymentStatus}">${paymentStatus.toUpperCase()}</span></td>
+                    <td>${formatDate(customer.date)}</td>
+                    <td class="actions">
+                        <button class="action-btn btn-warning" onclick="editCustomer(${customer.id})">Edit</button>
+                        <button class="action-btn btn-danger" onclick="deleteCustomer(${customer.id})">Delete</button>
+                        ${dueAmount > 0 ? `<button class="action-btn btn-success" onclick="addPayment(${customer.id})">Add Payment</button>` : ''}
+                    </td>
+                `;
+                
+                // Add animation delay for each row
+                row.style.animationDelay = `${index * 0.1}s`;
+                
+                customerTableBody.appendChild(row);
+            });
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        // Update statistics
+        function updateStats() {
+            totalCustomers.textContent = customers.length;
+            totalOrders.textContent = customers.length;
+            
+            const revenue = customers.reduce((total, customer) => total + customer.price, 0);
+            totalRevenue.textContent = `$${revenue.toFixed(2)}`;
+            
+            const pending = customers.reduce((total, customer) => {
+                const due = customer.price - customer.moneyGiven;
+                return total + (due > 0 ? due : 0);
+            }, 0);
+            pendingPayments.textContent = `$${pending.toFixed(2)}`;
+            
+            // Add animation to stats when they update
+            animateValue(totalRevenue, revenue);
+            animateValue(pendingPayments, pending);
+        }
+
+        // Animate value changes
+        function animateValue(element, newValue) {
+            const currentValue = parseFloat(element.textContent.replace('$', '')) || 0;
+            const diff = newValue - currentValue;
+            
+            if (Math.abs(diff) > 0.01) {
+                element.style.animation = 'countUp 0.8s ease-out';
+                setTimeout(() => {
+                    element.style.animation = '';
+                }, 800);
+            }
+        }
+
+        // Calculate revenue by period
+        function calculateRevenue() {
+            const now = new Date();
+            const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const oneMonthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+            const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+            
+            let weeklyTotal = 0;
+            let monthlyTotal = 0;
+            let yearlyTotal = 0;
+            
+            const weeklyCustomers = [];
+            const monthlyCustomers = [];
+            const yearlyCustomers = [];
+            
+            customers.forEach(customer => {
+                const customerDate = new Date(customer.date);
+                
+                if (customerDate >= oneWeekAgo) {
+                    weeklyTotal += customer.price;
+                    weeklyCustomers.push(customer);
+                }
+                
+                if (customerDate >= oneMonthAgo) {
+                    monthlyTotal += customer.price;
+                    monthlyCustomers.push(customer);
+                }
+                
+                if (customerDate >= oneYearAgo) {
+                    yearlyTotal += customer.price;
+                    yearlyCustomers.push(customer);
+                }
+            });
+            
+            // Update revenue displays with animation
+            animateRevenueValue(weeklyRevenue, weeklyTotal);
+            animateRevenueValue(monthlyRevenue, monthlyTotal);
+            animateRevenueValue(yearlyRevenue, yearlyTotal);
+            
+            // Update revenue lists
+            updateRevenueList(weeklyList, weeklyCustomers);
+            updateRevenueList(monthlyList, monthlyCustomers);
+            updateRevenueList(yearlyList, yearlyCustomers);
+        }
+        
+        // Animate revenue value changes
+        function animateRevenueValue(element, newValue) {
+            const currentValue = parseFloat(element.textContent.replace('$', '')) || 0;
+            element.textContent = `$${newValue.toFixed(2)}`;
+            
+            if (Math.abs(newValue - currentValue) > 0.01) {
+                element.style.animation = 'pulse 1s ease-out';
+                setTimeout(() => {
+                    element.style.animation = '';
+                }, 1000);
+            }
+        }
+        
+        // Update revenue list display
+        function updateRevenueList(listElement, customers) {
+            listElement.innerHTML = '';
+            
+            if (customers.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'No data for this period';
+                listElement.appendChild(li);
+                return;
+            }
+            
+            // Sort by date (newest first)
+            customers.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            customers.forEach((customer, index) => {
+                const li = document.createElement('li');
+                const dueAmount = customer.price - customer.moneyGiven;
+                const status = dueAmount <= 0 ? 'paid' : 'pending';
+                
+                li.innerHTML = `
+                    <span>${formatDate(customer.date)} - ${customer.name}</span>
+                    <span>$${customer.price.toFixed(2)} <span class="payment-status ${status}">${status.toUpperCase()}</span></span>
+                `;
+                
+                // Add animation delay
+                li.style.animationDelay = `${index * 0.1}s`;
+                listElement.appendChild(li);
+            });
+        }
+
+        // Delete customer
+        function deleteCustomer(id) {
+            if (confirm('Are you sure you want to delete this customer?')) {
+                const customerElement = document.querySelector(`tr[data-id="${id}"]`);
+                if (customerElement) {
+                    customerElement.style.animation = 'fadeOut 0.5s ease-out';
+                    setTimeout(() => {
+                        customers = customers.filter(customer => customer.id !== id);
+                        
+                        // Update serial numbers
+                        customers.forEach((customer, index) => {
+                            customer.serial = index + 1;
+                        });
+                        
+                        renderCustomerTable();
+                        updateStats();
+                        calculateRevenue();
+                    }, 500);
+                } else {
+                    customers = customers.filter(customer => customer.id !== id);
+                    
+                    // Update serial numbers
+                    customers.forEach((customer, index) => {
+                        customer.serial = index + 1;
+                    });
+                    
+                    renderCustomerTable();
+                    updateStats();
+                    calculateRevenue();
+                }
+            }
+        }
+
+        // Edit customer
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            
+            if (customer) {
+                document.getElementById('customerName').value = customer.name;
+                document.getElementById('customerPhone').value = customer.phone;
+                document.getElementById('customerEmail').value = customer.email;
+                document.getElementById('productName').value = customer.product;
+                document.getElementById('productPrice').value = customer.price;
+                document.getElementById('moneyGiven').value = customer.moneyGiven;
+                document.getElementById('orderDate').value = customer.date;
+                document.getElementById('orderTime').value = customer.time;
+                
+                // Remove the customer from the list (will be re-added when form is submitted)
+                customers = customers.filter(c => c.id !== id);
+                
+                // Update serial numbers
+                customers.forEach((cust, index) => {
+                    cust.serial = index + 1;
+                });
+                
+                renderCustomerTable();
+                updateStats();
+                calculateRevenue();
+                
+                // Scroll to form with animation
+                document.getElementById('customerForm').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+                
+                // Add highlight effect to form
+                const formCard = document.querySelector('.card');
+                formCard.style.animation = 'pulse 1s ease-out';
+                setTimeout(() => {
+                    formCard.style.animation = '';
+                }, 1000);
+            }
+        }
+        
+        // Add payment to customer
+        function addPayment(id) {
+            const customer = customers.find(c => c.id === id);
+            if (customer) {
+                const dueAmount = customer.price - customer.moneyGiven;
+                const payment = parseFloat(prompt(`Enter payment amount (Due: $${dueAmount.toFixed(2)})`));
+                
+                if (payment && !isNaN(payment) && payment > 0) {
+                    if (payment > dueAmount) {
+                        alert("Payment cannot exceed due amount!");
+                        return;
+                    }
+                    
+                    customer.moneyGiven += payment;
+                    
+                    // Update UI
+                    renderCustomerTable();
+                    updateStats();
+                    calculateRevenue();
+                    
+                    // Show success message with animation
+                    const successMsg = document.createElement('div');
+                    successMsg.textContent = `Payment of $${payment.toFixed(2)} added successfully!`;
+                    successMsg.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: var(--success);
+                        color: white;
+                        padding: 15px 20px;
+                        border-radius: 5px;
+                        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                        z-index: 1000;
+                        animation: slideInRight 0.5s ease-out, fadeOut 0.5s ease-out 2.5s forwards;
+                    `;
+                    document.body.appendChild(successMsg);
+                    
+                    setTimeout(() => {
+                        document.body.removeChild(successMsg);
+                    }, 3000);
+                }
+            }
+        }
+        
+        // Refresh revenue calculations
+        refreshWeekly.addEventListener('click', function() {
+            calculateRevenue();
+            this.textContent = 'Refreshed!';
+            setTimeout(() => {
+                this.textContent = 'Refresh';
+            }, 1000);
+        });
+        
+        refreshMonthly.addEventListener('click', function() {
+            calculateRevenue();
+            this.textContent = 'Refreshed!';
+            setTimeout(() => {
+                this.textContent = 'Refresh';
+            }, 1000);
+        });
+        
+        refreshYearly.addEventListener('click', function() {
+            calculateRevenue();
+            this.textContent = 'Refreshed!';
+            setTimeout(() => {
+                this.textContent = 'Refresh';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
